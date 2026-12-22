@@ -116,6 +116,7 @@ Affected versions (measured):
 | 11.1.200 | 3 |
 | 11.2.000 | 3 |
 | 11.2.100 | 3 |
+| 11.3.300 | 3 |
 
 The entire 11.x line is affected, including the latest release.
 
@@ -164,8 +165,8 @@ Put the patched 3DMap and the three untouched packages in one directory:
 ./make-xcframeworks.sh ~/Downloads/amap-all ~/Downloads/amap-xcframeworks
 ```
 
-AMap only ships fat `.framework` bundles (x86_64 and arm64 in one static archive) while
-`binaryTarget` accepts XCFrameworks only, so they have to be split and repacked. The script
+AMap only ships `.framework` bundles (no `arm64` simulator slices, and starting with `MAMapKit 11.3.300`, `arm64` device-only) while
+`binaryTarget` accepts XCFrameworks only and Xcode evaluates them on iOS Simulator builds too. The script extracts the real `ios-arm64` device slice and pairs each framework with a tiny empty `ios-arm64_x86_64-simulator` static stub (for host apps that guard AMap code with `#if !targetEnvironment(simulator)`), and
 also fills in `AMapSearchKit`'s missing `CFBundleIdentifier` — AMap left it out, and SPM
 copies the framework into `.app/Frameworks/`, where a valid Info.plist is required.
 
@@ -197,19 +198,20 @@ new tag.
 | 1.2.0 | 9.2.1 | 1.8.2 | 2.8.0 | 9.7.4 | CocoaPods | Not needed (9.2.1 has no conflict) |
 | 1.3.0 | 11.2.000 | 1.9.0 (NO_IDFA) | 2.12.0 | 9.8.0 | CocoaPods | **Not applied — the 3DMap asset carries the nanopb conflict and fails to link. Unusable.** |
 | 1.3.1 | 11.2.100 | 1.9.1 (NO_IDFA) | 2.12.2 | 9.8.1 | CocoaPods | 3DMap only, three symbols demoted (no strip) |
-| **11.2.100** | 11.2.100 | 1.9.1 (NO_IDFA) | 2.12.2 | 9.8.1 | **SPM** | Same as 1.3.1, additionally packed as XCFrameworks |
+| 11.2.100 | 11.2.100 | 1.9.1 (NO_IDFA) | 2.12.2 | 9.8.1 | SPM | Same as 1.3.1, additionally packed as XCFrameworks |
+| **11.3.300** | 11.3.300 (arm64 + sim stub) | 1.9.5 (NO_IDFA) | 2.12.2 | 9.8.1 | **SPM** | 3DMap only, three symbols demoted (no strip); all four XCFrameworks include empty `ios-arm64_x86_64-simulator` stub slices for simulator builds |
 
 `1.x.y` was the fork's own numbering from the CocoaPods era and is no longer maintained. SPM
 tags follow the MAMapKit version.
 
-The 11.2.100 set was released by AMap together, and their version macros line up:
+The 11.3.300 set's version macros line up:
 
 | Component | Version macro | Requires Foundation ≥ |
 |---|---|---|
-| MAMapKit 11.2.100 | 11020100 | 10900 |
+| MAMapKit 11.3.300 | 11030300 | 10900 |
 | AMapLocationKit 2.12.2 | 201202 | 10900 |
 | AMapSearchKit 9.8.1 | 90801 | 10900 |
-| AMapFoundationKit 1.9.1 | **10901** | — |
+| AMapFoundationKit 1.9.5 | **10905** | — |
 
-Cross-checked: the symbols the three SDKs need from AMapFoundation (25 / 28 / 14
-respectively) are all present in 1.9.1.
+Cross-checked: the symbols the three SDKs need from AMapFoundation (26 / 28 / 14
+respectively) are all present in 1.9.5.

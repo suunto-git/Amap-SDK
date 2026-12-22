@@ -102,16 +102,21 @@ echo "strip:  $([[ $DO_STRIP -eq 1 ]] && echo 开 || echo 关)"
 echo ""
 
 # 把 framework 二进制里指定的符号降为 local。
-# 二进制是 fat 静态归档（每个 slice 是 ar archive），逐 arch 拆开、对定义了目标
-# 符号的成员做 ld -r，再重建归档并合回。
+# 二进制可能是 fat 静态归档（每个 slice 是 ar archive）或单架构静态归档（如 11.3.300+
+# 的 arm64-only MAMapKit）。逐 arch 拆开、对定义了目标符号的成员做 ld -r，再重建归档并合回。
 localize_symbols() {
     local binary="$1"
-    local dir slices=() arch members=() m
+    local dir slices=() archs=() arch members=() m
 
-    for arch in $(lipo -archs "$binary"); do
+    read -r -a archs <<< "$(lipo -archs "$binary")"
+    for arch in "${archs[@]}"; do
         dir="$WORK/localize/$arch"
         rm -rf "$dir"; mkdir -p "$dir"
-        lipo -thin "$arch" "$binary" -output "$dir/slice.a"
+        if [[ ${#archs[@]} -eq 1 ]]; then
+            cp "$binary" "$dir/slice.a"
+        else
+            lipo -thin "$arch" "$binary" -output "$dir/slice.a"
+        fi
         ( cd "$dir" && ar x slice.a )
 
         # ar t 会列出 __.SYMDEF 索引项，重建归档时不能当成员传进去。
@@ -134,7 +139,11 @@ localize_symbols() {
         slices+=("-arch" "$arch" "$dir/out.a")
     done
 
-    lipo -create "${slices[@]}" -output "$binary"
+    if [[ ${#archs[@]} -eq 1 ]]; then
+        cp "$WORK/localize/${archs[0]}/out.a" "$binary"
+    else
+        lipo -create "${slices[@]}" -output "$binary"
+    fi
 }
 
 shopt -s nullglob
@@ -186,6 +195,7 @@ for zip_path in "${zips[@]}"; do
     [[ $found -eq 1 ]] || { echo "  $zip_name 里没找到 framework"; exit 1; }
 
     rm -f "$OUT_DIR/$zip_name"
+    find "$stage" -name '.DS_Store' -delete
     ( cd "$stage" && zip -qyr9 "$OUT_DIR/$zip_name" . )
     echo "  -> $OUT_DIR/$zip_name ($(du -h "$OUT_DIR/$zip_name" | cut -f1))"
 done

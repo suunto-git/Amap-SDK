@@ -57,23 +57,23 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "MAMapKit",
-            url: "https://github.com/suunto-git/Amap-SDK/releases/download/11.2.100/MAMapKit.xcframework.zip",
-            checksum: "7ecc64114bb6040cd71ccedc0f3355761e3dbe2913675087bbbf9af3a99c1b3c"
+            url: "https://github.com/suunto-git/Amap-SDK/releases/download/11.3.300/MAMapKit.xcframework.zip",
+            checksum: "0a916e90b6f8c5df8830d404214abd9f0236cbfea7a69b87d4baa9ce3f334d6f"
         ),
         .binaryTarget(
             name: "AMapFoundationKit",
-            url: "https://github.com/suunto-git/Amap-SDK/releases/download/11.2.100/AMapFoundationKit.xcframework.zip",
-            checksum: "f594321878202247981f63d1d150757e2da3d435e5f369e88bf9cb5a0b768e0e"
+            url: "https://github.com/suunto-git/Amap-SDK/releases/download/11.3.300/AMapFoundationKit.xcframework.zip",
+            checksum: "d31e95aaa5ca1b0952242915c7e1094f68b519c6c11da7ae1dedf98920982d83"
         ),
         .binaryTarget(
             name: "AMapLocationKit",
-            url: "https://github.com/suunto-git/Amap-SDK/releases/download/11.2.100/AMapLocationKit.xcframework.zip",
-            checksum: "e74a20948c2f348b9b66d3d194deff73a21b72d17a79c69fcd65866506dc5f9f"
+            url: "https://github.com/suunto-git/Amap-SDK/releases/download/11.3.300/AMapLocationKit.xcframework.zip",
+            checksum: "1bc4aafa5d66d0f547b27ce9dbb0e326e9d81136503aa73e61832ca60d0b1be4"
         ),
         .binaryTarget(
             name: "AMapSearchKit",
-            url: "https://github.com/suunto-git/Amap-SDK/releases/download/11.2.100/AMapSearchKit.xcframework.zip",
-            checksum: "0f38d6df9e2fa131f9c47568bef267598394fbc364d64ff5eb9ef70ab0a84ab6"
+            url: "https://github.com/suunto-git/Amap-SDK/releases/download/11.3.300/AMapSearchKit.xcframework.zip",
+            checksum: "c34bb751582632f1a10771e667e8f0e27ab1abc54b5671c080f5947c485e6c24"
         ),
 
         .target(

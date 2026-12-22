@@ -106,6 +106,7 @@ ld: 3 duplicate symbols
 | 11.1.200 | 3 |
 | 11.2.000 | 3 |
 | 11.2.100 | 3 |
+| 11.3.300 | 3 |
 
 整条 11.x 线都受影响，最新版也没修。
 
@@ -149,8 +150,9 @@ cp ~/Downloads/AMap_iOS_3DMap_Lib_V11.2.100.zip ~/Downloads/amap-3dmap-only/
 ./make-xcframeworks.sh ~/Downloads/amap-all ~/Downloads/amap-xcframeworks
 ```
 
-高德只发 fat `.framework`（x86_64 + arm64 同一个静态归档），而 binaryTarget 只接受
-XCFramework，所以必须拆分重打。脚本还会补上 `AMapSearchKit` 缺失的
+高德只发 `.framework`（不含 `arm64` 模拟器切片，自 `MAMapKit 11.3.300` 起仅提供真机 `arm64` 切片），而 binaryTarget 只接受
+XCFramework，且 Xcode 在模拟器构建时也会校验 XCFramework 切片。因此脚本提取真机 `arm64` 切片，并为四个包统一配上极小的
+`ios-arm64_x86_64-simulator` 空静态 stub（供宿主 App 在 `#if !targetEnvironment(simulator)` 下通过 Apple Silicon / Intel 模拟器编译），同时补上 `AMapSearchKit` 缺失的
 `CFBundleIdentifier`（高德漏的，SPM 会把 framework 拷进 `.app/Frameworks/`，
 Info.plist 必须合法）。
 
@@ -178,18 +180,19 @@ Info.plist 必须合法）。
 | 1.2.0 | 9.2.1 | 1.8.2 | 2.8.0 | 9.7.4 | CocoaPods | 不需要（9.2.1 无冲突） |
 | 1.3.0 | 11.2.000 | 1.9.0 (NO_IDFA) | 2.12.0 | 9.8.0 | CocoaPods | **未处理 —— 3DMap 包带 nanopb 冲突，宿主 App 链接失败，不可用** |
 | 1.3.1 | 11.2.100 | 1.9.1 (NO_IDFA) | 2.12.2 | 9.8.1 | CocoaPods | 仅 3DMap 降级 3 个符号（未 strip） |
-| **11.2.100** | 11.2.100 | 1.9.1 (NO_IDFA) | 2.12.2 | 9.8.1 | **SPM** | 同 1.3.1，另打成 XCFramework |
+| 11.2.100 | 11.2.100 | 1.9.1 (NO_IDFA) | 2.12.2 | 9.8.1 | SPM | 同 1.3.1，另打成 XCFramework |
+| **11.3.300** | 11.3.300 (arm64 + sim stub) | 1.9.5 (NO_IDFA) | 2.12.2 | 9.8.1 | **SPM** | 仅 3DMap 降级 3 个符号（未 strip）；4 个 XCFramework 均包含 `ios-arm64_x86_64-simulator` 空 stub 切片以支持模拟器构建 |
 
 `1.x.y` 是 CocoaPods 时代的 fork 版本号，已停止维护。SPM 的 tag 取 MAMapKit 版本号。
 
-11.2.100 这组是高德同期发布的配套组合，版本宏互相满足：
+11.3.300 这组版本宏互相满足：
 
 | 组件 | 版本宏 | 要求 Foundation ≥ |
 |---|---|---|
-| MAMapKit 11.2.100 | 11020100 | 10900 |
+| MAMapKit 11.3.300 | 11030300 | 10900 |
 | AMapLocationKit 2.12.2 | 201202 | 10900 |
 | AMapSearchKit 9.8.1 | 90801 | 10900 |
-| AMapFoundationKit 1.9.1 | **10901** | — |
+| AMapFoundationKit 1.9.5 | **10905** | — |
 
-已交叉验证：三个 SDK 对 AMapFoundation 的符号依赖（分别 25 / 28 / 14 个）在 1.9.1 中
+已交叉验证：三个 SDK 对 AMapFoundation 的符号依赖（分别 26 / 28 / 14 个）在 1.9.5 中
 无一缺失。
