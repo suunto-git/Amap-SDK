@@ -53,6 +53,7 @@ OUT_DIR="${2:-./dist-spm}"
 DEVICE_ARCH=arm64
 SIM_ARCHS=(arm64 x86_64)
 SIM_MIN_IOS=16.0
+DEVICE_MIN_IOS=16.0
 NANOPB_RE='_pb_(ostream|istream)_from_buffer|_pb_release'
 SIM_SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
 
@@ -78,6 +79,21 @@ ensure_bundle_identifier() {
     fi
     /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string com.autonavi.$name" "$plist"
     echo "  $name: 补写 CFBundleIdentifier = com.autonavi.$name"
+}
+
+# App Store 会校验 .app/Frameworks/ 下每个 framework 的这两个字段（ITMS-90057、ITMS-90530、ITMS-90362）。
+set_app_store_plist_keys() {
+    local plist="$1/Info.plist"
+
+    set_plist_string "$plist" CFBundleShortVersionString 1.0
+    set_plist_string "$plist" MinimumOSVersion "$DEVICE_MIN_IOS"
+}
+
+set_plist_string() {
+    local plist="$1" key="$2" value="$3"
+
+    /usr/libexec/PlistBuddy -c "Set :$key $value" "$plist" 2> /dev/null \
+        || /usr/libexec/PlistBuddy -c "Add :$key string $value" "$plist"
 }
 
 # 生成仅供 iOS 模拟器（arm64 + x86_64）通过 XCFramework 校验与链接的空静态 stub framework。
@@ -179,6 +195,7 @@ process_framework() {
     # CFBundleIdentifier，会导致构建报
     # "did not have a CFBundleIdentifier in its Info.plist"。
     ensure_bundle_identifier "$dev/$name.framework" "$name"
+    set_app_store_plist_keys "$dev/$name.framework"
     bundle_id="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$dev/$name.framework/Info.plist")"
     make_simulator_stub_framework "$sim" "$name" "$bundle_id"
 

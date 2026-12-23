@@ -200,6 +200,7 @@ new tag.
 | 1.3.1 | 11.2.100 | 1.9.1 (NO_IDFA) | 2.12.2 | 9.8.1 | CocoaPods | 3DMap only, three symbols demoted (no strip) |
 | 11.2.100 | 11.2.100 | 1.9.1 (NO_IDFA) | 2.12.2 | 9.8.1 | SPM | Same as 1.3.1, additionally packed as XCFrameworks |
 | **11.3.300** | 11.3.300 (arm64 + sim stub) | 1.9.5 (NO_IDFA) | 2.12.2 | 9.8.1 | **SPM** | 3DMap only, three symbols demoted (no strip); all four XCFrameworks include empty `ios-arm64_x86_64-simulator` stub slices for simulator builds |
+| **11.3.300-spm** | 11.3.300 | 1.9.5 (NO_IDFA) | 2.12.2 | 9.8.1 | **SPM** | Same binaries as 11.3.300, which App Store Connect rejects: the device Info.plists now have `CFBundleShortVersionString` and `MinimumOSVersion` 16.0 |
 
 `1.x.y` was the fork's own numbering from the CocoaPods era and is no longer maintained. SPM
 tags follow the MAMapKit version.

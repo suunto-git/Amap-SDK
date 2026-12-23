@@ -182,6 +182,7 @@ Info.plist 必须合法）。
 | 1.3.1 | 11.2.100 | 1.9.1 (NO_IDFA) | 2.12.2 | 9.8.1 | CocoaPods | 仅 3DMap 降级 3 个符号（未 strip） |
 | 11.2.100 | 11.2.100 | 1.9.1 (NO_IDFA) | 2.12.2 | 9.8.1 | SPM | 同 1.3.1，另打成 XCFramework |
 | **11.3.300** | 11.3.300 (arm64 + sim stub) | 1.9.5 (NO_IDFA) | 2.12.2 | 9.8.1 | **SPM** | 仅 3DMap 降级 3 个符号（未 strip）；4 个 XCFramework 均包含 `ios-arm64_x86_64-simulator` 空 stub 切片以支持模拟器构建 |
+| **11.3.300-spm** | 11.3.300 | 1.9.5 (NO_IDFA) | 2.12.2 | 9.8.1 | **SPM** | 二进制与 11.3.300 相同；11.3.300 会被 App Store Connect 拒收，这一版给真机 Info.plist 补了 `CFBundleShortVersionString`，并把 `MinimumOSVersion` 改为 16.0 |
 
 `1.x.y` 是 CocoaPods 时代的 fork 版本号，已停止维护。SPM 的 tag 取 MAMapKit 版本号。
 
